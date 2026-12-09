@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConstructAI — Know your building cost before you build</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060908;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--tx:#f3f7f1;--mut:#8f9f8c;--lime:#c6ff4a;--ink:#071006;--in:#0a100c}
+[data-theme=light]{--bg:#f4f7f1;--card:rgba(255,255,255,.8);--line:rgba(0,0,0,.1);--tx:#101a0f;--mut:#5d6d5a;--lime:#4a9d00;--ink:#fff;--in:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:"DM Sans",system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 15% 0,rgba(198,255,74,.16),transparent),radial-gradient(700px 500px at 90% 20%,rgba(74,198,255,.12),transparent),linear-gradient(var(--line) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask:linear-gradient(#000 30%,transparent 90%);mask:linear-gradient(#000 30%,transparent 90%)}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+h1,h2,.brand,.big{font-family:Manrope,sans-serif}
+.nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.brand{font-weight:800;font-size:21px;display:flex;align-items:center;gap:10px}
+.brand i{width:30px;height:30px;border-radius:9px;background:var(--lime);display:grid;place-items:center;color:var(--ink);font-style:normal;font-size:15px}
+.brand b{color:var(--lime)}
+.nav-r{display:flex;gap:10px;align-items:center}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:9px 16px;border-radius:99px;cursor:pointer;font-size:13px;text-decoration:none}
+.pill:hover{border-color:var(--lime)}
+.hero{padding:56px 0 26px;text-align:center}
+.tag{display:inline-block;border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:99px;font-size:12px;color:var(--mut);margin-bottom:20px}
+.tag:before{content:"●";color:var(--lime);margin-right:8px}
+.hero h1{font-size:clamp(36px,7vw,72px);line-height:1.05;font-weight:800;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--lime),#4ac6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:560px;margin:18px auto 0;font-size:17px}
+.stats{display:flex;justify-content:center;gap:34px;margin-top:30px;flex-wrap:wrap}
+.stats div{font-size:13px;color:var(--mut)}.stats b{display:block;font-family:Manrope;font-size:24px;color:var(--tx)}
+h2{font-size:22px;margin:38px 0 14px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;color:var(--tx);text-align:left;transition:.25s;backdrop-filter:blur(8px)}
+.t:hover{transform:translateY(-4px);border-color:var(--lime)}
+.t.on{background:var(--lime);color:var(--ink);border-color:var(--lime);box-shadow:0 10px 40px -10px var(--lime)}
+.t span{font-size:26px;display:block;margin-bottom:8px}.t b{font-size:14px}.t small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:start;margin-top:24px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;backdrop-filter:blur(14px)}
+.card h3{font-family:Manrope;font-size:18px;margin-bottom:6px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:8px}
+label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weight:500}
+input,select{width:100%;background:var(--in);border:1px solid var(--line);color:var(--tx);padding:13px 14px;border-radius:12px;font-size:15px;font-family:inherit}
+input:focus,select:focus{outline:0;border-color:var(--lime);box-shadow:0 0 0 3px rgba(198,255,74,.15)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.adv{margin-top:18px;border-top:1px dashed var(--line);padding-top:6px}
+.btn{margin-top:18px;width:100%;padding:14px;border:0;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:800;font-size:15px;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.g{background:transparent;color:var(--tx);border:1px solid var(--line);margin-top:10px}
+.sticky{position:sticky;top:16px}
+.big{font-size:clamp(34px,6vw,54px);font-weight:800;color:var(--lime);letter-spacing:-.02em;line-height:1.1}
+.words{color:var(--mut);font-size:14px;margin:4px 0 16px}
+.rng{position:relative;height:8px;border-radius:9px;background:var(--line);margin:22px 0 6px}
+.rng i{position:absolute;left:12%;right:12%;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#4ac6ff,var(--lime))}
+.rng u{position:absolute;left:50%;top:-5px;width:4px;height:18px;border-radius:3px;background:var(--tx)}
+.rl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.chip{background:var(--in);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;color:var(--mut)}
+.chip b{display:block;font-size:17px;color:var(--tx);font-family:Manrope}
+.dn{display:flex;gap:20px;align-items:center;margin:8px 0}
+.dn svg{width:130px;height:130px;flex:none;transform:rotate(-90deg)}
+.lg{flex:1;font-size:13px}.lg div{display:flex;justify-content:space-between;padding:5px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td{padding:9px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:500}
+.tot td{border:0;font-weight:800;color:var(--lime);font-size:16px}
+.mt{font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);padding:60px 0;text-align:center}
+.proj{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.proj .b{grid-column:1/-1;height:6px;border-radius:9px;background:var(--line)}.proj .b i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4ac6ff,var(--lime))}
+.proj button{background:none;border:0;color:#ff7b7b;cursor:pointer;margin-left:10px}
+.fade{animation:f .5s ease}@keyframes f{from{opacity:0;transform:translateY(10px)}}
+footer{padding:50px 0;color:var(--mut);font-size:13px;text-align:center}
+@media print{body:before,.nav,.types,.form,.btn,footer,h2{display:none}.card{border:0}body{background:#fff;color:#000}.big{color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav"><div class="brand"><i>▲</i>Construct<b>AI</b></div>
+<div class="nav-r"><a class="pill" href="#saved">My projects</a><button class="pill" onclick="theme()">◐ Theme</button></div></div>
+
+<div class="hero"><div class="tag">Smart cost guide for builders and engineers</div>
+<h1>Know the cost <em>before</em> you build.</h1>
+<p>Pick your work, enter the size, and see the price, time, workers and materials. The answer updates live as you type.</p>
+<div class="stats"><div><b>11</b>types of work</div><div><b>Live</b>instant answer</div><div><b>9</b>city rates</div></div></div>
+
+<h2>1. Choose your work</h2>
+<div class="types" id="types"></div>
+
+<div class="grid">
+ <div class="card form"><h3 id="ft"></h3><div class="sub">2. Enter the size and details</div>
+  <div id="fields"></div>
+  <label>City</label><select id="city"></select>
+  <div class="adv"><div class="row"><div><label>Profit of contractor %</label><input id="ovh" type="number" value="10" min="0" max="40"></div>
+  <div><label>Extra safety money %</label><input id="cont" type="number" value="5" min="0" max="40"></div></div>
+  <div class="row"><div><label>Price rise next year %</label><input id="rise" type="number" value="0" min="0" max="40"></div>
+  <div><label>Project name</label><input id="pname" placeholder="My project"></div></div></div>
+ </div>
+ <div class="card sticky" id="res"><div class="empty">Your answer will show here.</div></div>
+</div>
+
+<h2 id="saved">My saved projects</h2>
+<div class="card"><div id="list"></div><button class="btn g" onclick="csv()">Download list (CSV)</button></div>
+<footer>ConstructAI · Rates are only a guide (±12%). Please check with your local contractor and the government rate book before you start.</footer>
+</div>
+
+<script>
+const CITY={"Nagpur":1,"Pune":1.12,"Mumbai":1.3,"Nashik":1.05,"Aurangabad":0.98,"Hyderabad":1.1,"Bengaluru":1.15,"Delhi NCR":1.2,"Smaller town":0.9};
+const QUAL={Standard:1,Premium:1.35,Luxury:1.8};
+const num=(id,l,v,u)=>({id,l,t:"n",v,u}),sel=(id,l,o)=>({id,l,t:"s",o});
+const TYPES={
+building:{name:"Building",f:[
+ sel("kind","Building type",{Residential:1,Commercial:1.15,Industrial:0.9,Institutional:1.1}),
+ num("area","Built-up area per floor (sq ft)",1200),num("floors","Number of floors",2),
+ sel("struct","Structure",{"RCC frame":1,"Load-bearing":0.85,"Steel frame":1.2}),
+ sel("q","Finish quality",QUAL),sel("basement","Basement",{No:0,Yes:0.18})],
+ calc(v){const A=v.area*v.floors;let r=1700*v.kind*v.struct*v.q;r*=1+v.basement*(1/v.floors);
+  const base=A*r*(1+0.015*(v.floors-1));
+  return{base,split:[.5,.3,.08,.12],area:A,unit:"sq ft",
+   mats:[["Cement (50 kg bags)",A*0.42*v.struct],["Steel (kg)",A*4.0*v.struct],["Sand (cu ft)",A*1.8],["Aggregate (cu ft)",A*1.35],["Bricks / blocks (nos)",A*55*(v.struct==.85?1.3:1)]]}}},
+road:{name:"Road",f:[
+ sel("type","Road type",{"Gravel / WBM":450,"Bituminous (asphalt)":1500,"Concrete (PQC)":3000}),
+ num("len","Length (metres)",1000),num("w","Road width (m)",7),
+ sel("soil","Ground type",{"Good (firm)":1,"Average":1.12,"Soft / black cotton":1.3}),
+ sel("drain","Side drains",{None:0,"One side":0.07,"Both sides":0.14}),
+ sel("light","Street lights",{None:0,"Every 30 m":0.05})],
+ calc(v){const A=v.len*v.w;const base=A*v.type*v.soil*(1+v.drain+v.light);
+  const t=v.type;return{base,split:[.58,.2,.22,0],area:A,unit:"sq m",
+   mats:[[t==3000?"Cement (bags)":"Bitumen (tonnes)",t==3000?A*2.2:A*0.075],["Aggregate (cu m)",A*(t==450?0.35:0.5)],["Sand / murum (cu m)",A*0.15]]}}},
+kt:{name:"KT weir (bandhara)",f:[
+ num("L","Weir length across river (m)",60),num("H","Height above river bed (m)",3),num("F","Depth under river bed (m)",2),
+ sel("m","Construction material",{"Stone masonry":5500,"PCC / RCC":8000}),
+ sel("gate","Gates on top",{"None (fixed crest)":0,"Steel gates (standard)":1}),
+ sel("ground","River bed",{"Soft / sandy":1.25,"Murum / hard soil":1,"Rock":0.9}),
+ sel("dew","River flow during work",{"Dry season only":1,"Water must be pumped out":1.18})],
+ calc(v){const sec=(v.H+v.F)*(0.5*v.H+1.0),vol=v.L*sec*v.ground,body=vol*v.m*1.15,gates=v.gate*v.L*0.9*30000,wings=body*0.12;
+  return{base:(body+gates+wings)*v.dew,split:[.55,.22,.15,.08],area:v.L,unit:"m of weir",
+   mats:[["Masonry / concrete (cu m)",vol],["Cement (bags)",vol*(v.m==8000?8:3.5)],["Steel (kg)",vol*(v.m==8000?75:6)],["Water stored (approx cu m)",v.L*v.H*v.H*18]]}}},
+check:{name:"Check dam",f:[
+ num("L","Length (m)",30),num("H","Height (m)",2.5),
+ sel("t","Type",{"Gabion (wire crate)":4500,"Stone masonry":5500,"Cement concrete":7500}),
+ sel("ground","Base ground",{"Soft":1.25,"Murum":1,"Rock":0.9})],
+ calc(v){const vol=v.L*v.H*(0.6*v.H+1)*v.ground;return{base:vol*v.t*1.2,split:[.6,.25,.07,.08],area:v.L,unit:"m of dam",
+  mats:[["Fill / masonry (cu m)",vol],["Cement (bags)",v.t==4500?0:vol*(v.t==7500?7:3.5)],["Steel (kg)",v.t==7500?vol*45:0]]}}},
+dam:{name:"Earthen dam",f:[
+ num("L","Crest length (m)",300),num("H","Max height (m)",12),num("top","Top width (m)",4),
+ sel("soil","Fill material",{"Good local clay":1,"Imported / far borrow":1.45}),
+ sel("sp","Spillway & outlet",{"Simple":0.12,"Gated":0.22}),
+ sel("rock","Base ground",{"Soil":1,"Hard soil":1.15,"Rock (cutoff trench)":1.4})],
+ calc(v){const vol=v.L*v.H*(+v.top+0.5*v.H*(2.5+2))*0.55,fill=vol*300*v.soil,base=(fill*(1+v.sp+0.15)+vol*0)*v.rock;
+  return{base,split:[.45,.25,.25,.05],area:vol,unit:"cu m embankment",mats:[["Earth fill (cu m)",vol],["Stone pitching (sq m)",v.L*v.H*2.5*.5],["Reservoir capacity (approx cu m)",v.L*v.H*v.H*9]]}}},
+bridge:{name:"Culvert / bridge",f:[
+ num("n","Number of spans (openings)",3),num("sp","Span length (m)",6),num("w","Deck width (m)",7.5),
+ sel("t","Type",{"Slab culvert":28000,"Box culvert":38000,"RCC girder bridge":55000,"Low bridge (goes under water)":22000}),
+ sel("ap","River / bed",{"Dry nala":1,"River has water all year":1.3})],
+ calc(v){const A=v.n*v.sp*v.w;return{base:A*v.t*v.ap*1.08,split:[.52,.25,.13,.1],area:A,unit:"sq m deck",
+  mats:[["Concrete (cu m)",A*0.55],["Steel (kg)",A*95],["Cement (bags)",A*4.4]]}}},
+canal:{name:"Canal / drain",f:[
+ num("len","Length (m)",1000),num("b","Bed width (m)",2),num("d","Depth (m)",1.5),
+ sel("lin","Lining",{"Unlined (earthen)":0,"Brick lining":650,"Concrete lining":850}),
+ sel("rock","Ground layer",{"Soil":1,"Hard soil":1.5,"Rock":2.6})],
+ calc(v){const vol=(+v.b+1.5*v.d)*v.d*v.len,lin=(+v.b+3.6*v.d)*v.len,base=(vol*160*v.rock+lin*v.lin)*1.12;
+  return{base,split:[.35,.3,.3,.05],area:v.len,unit:"m length",mats:[["Excavation (cu m)",vol],["Lining area (sq m)",v.lin?lin:0],["Cement (bags)",v.lin?lin*0.3:0]]}}},
+pond:{name:"Farm pond / tank",f:[
+ num("L","Length (m)",30),num("W","Width (m)",30),num("D","Depth (m)",4),
+ sel("lin","Plastic (HDPE) lining",{No:0,Yes:260}),
+ sel("rock","Ground layer",{"Soil":1,"Hard soil":1.5,"Rock":2.6})],
+ calc(v){const vol=v.L*v.W*v.D*0.85,lin=(v.L*v.W+2*(+v.L+ +v.W)*v.D*1.4);
+  return{base:(vol*190*v.rock+lin*v.lin+lin*45)*1.1,split:[.3,.35,.3,.05],area:vol,unit:"cu m storage",mats:[["Excavation (cu m)",vol],["Lining sheet (sq m)",v.lin?lin:0],["Storage (litres)",vol*1000]]}}},
+riverwall:{name:"River protection wall",f:[
+ num("len","Length (m)",200),num("H","Height (m)",4),
+ sel("t","Type",{"Stone masonry":5500,"RCC retaining wall":9000,"Gabion":4500}),
+ sel("ground","Base ground",{"Soft":1.25,"Murum":1,"Rock":0.9})],
+ calc(v){const vol=v.len*(+v.H+1)*(0.4*v.H+0.6)*v.ground;return{base:vol*v.t*1.15,split:[.58,.24,.1,.08],area:v.len,unit:"m length",
+  mats:[["Masonry / concrete (cu m)",vol],["Cement (bags)",vol*(v.t==9000?8:3.5)],["Steel (kg)",v.t==9000?vol*70:0]]}}},
+wall:{name:"Compound wall",f:[
+ num("len","Length (running m)",100),num("h","Height (m)",2.1),
+ sel("t","Wall type",{"Brick masonry":1,"Concrete block":0.9,"Precast panels":0.8,"Brick + grill fence":1.35})],
+ calc(v){const base=v.len*3600*(v.h/2.1)*v.t;return{base,split:[.55,.35,.05,.05],area:v.len*v.h,unit:"sq m wall",
+  mats:[["Bricks / blocks (nos)",v.len*v.h*55],["Cement (bags)",v.len*v.h*0.9],["Steel (kg)",v.len*9]]}}},
+shed:{name:"Industrial shed",f:[
+ num("area","Shed area (sq ft)",5000),num("h","Shed height (m)",6),
+ sel("roof","Roofing",{"GI sheet":1,"Insulated PUF panel":1.35}),
+ sel("floor","Flooring",{"PCC":1,"Heavy-duty IPS":1.2})],
+ calc(v){const base=v.area*1350*v.roof*v.floor*(1+(v.h-6)*0.04);return{base,split:[.62,.22,.1,.06],area:v.area,unit:"sq ft",
+  mats:[["Structural steel (kg)",v.area*5.2*(1+(v.h-6)*.05)],["Roof sheets (sq ft)",v.area*1.1],["Cement (bags)",v.area*0.3]]}}}
+};
+
+const ICON={building:"🏢",road:"🛣️",kt:"🌊",check:"🧱",dam:"⛰️",bridge:"🌉",canal:"💧",pond:"🏞️",riverwall:"🪨",wall:"🚧",shed:"🏭"};
+const DESC={building:"House, shop, factory",road:"Gravel, tar, concrete",kt:"River bandhara",check:"Small water dam",dam:"Big earth dam",bridge:"Culvert and bridge",canal:"Water channel",pond:"Farm water tank",riverwall:"Bank protection",wall:"Boundary wall",shed:"Steel shed"};
+const NAMES={wall:"Compound wall"};
+const INR=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const SHORT=n=>n>=1e7?"₹ "+(n/1e7).toFixed(2)+" Cr":n>=1e5?"₹ "+(n/1e5).toFixed(2)+" Lakh":INR(n);
+const COL=["#c6ff4a","#4ac6ff","#ffb84a","#c04aff"],LAB=["Materials","Workers (labour)","Machines","Services & finish"];
+let cur="building",last=null,shown=0;
+const $=id=>document.getElementById(id);
+function theme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme=="dark"?"light":"dark"}
+function types(){$("types").innerHTML=Object.entries(TYPES).map(([k,t])=>`<button class="t ${k==cur?"on":""}" onclick="setT('${k}')"><span>${ICON[k]}</span><b>${t.name}</b><small>${DESC[k]}</small></button>`).join("")}
+function setT(k){cur=k;types();form();calc();if(innerWidth<900)$("ft").scrollIntoView({behavior:"smooth"})}
+function form(){const t=TYPES[cur];$("ft").textContent=t.name;
+ $("fields").innerHTML=t.f.map(f=>f.t=="n"?`<label>${f.l}</label><input id="f_${f.id}" type="number" min="0" step="any" value="${f.v}">`:
+ `<label>${f.l}</label><select id="f_${f.id}">${Object.entries(f.o).map(([n,v])=>`<option value="${v}">${n}</option>`).join("")}</select>`).join("")}
+function calc(){const t=TYPES[cur],v={};
+ for(const f of t.f){v[f.id]=+$("f_"+f.id).value;if(f.t=="n"&&!(v[f.id]>0)){$("res").innerHTML=`<div class="empty">Please enter a number for<br><b>${f.l}</b></div>`;last=null;return}}
+ const city=CITY[$("city").value],cont=+$("cont").value/100,ovh=+$("ovh").value/100,rise=+$("rise").value/100;
+ const r=t.calc(v),direct=r.base*city*(1+rise),profit=direct*ovh,cg=direct*cont,sub=direct+profit+cg,gst=sub*.18,total=sub+gst;
+ const months=Math.max(1,Math.round(Math.sqrt(total/1e6)*1.7)),days=months*26,workers=Math.max(2,Math.round(direct*r.split[1]/(days*750)));
+ last={name:$("pname").value||t.name,type:t.name,total,date:new Date().toLocaleDateString("en-IN")};
+ let off=0;const arcs=r.split.map((s,i)=>{const d=`<circle r="15.9" cx="21" cy="21" fill="none" stroke="${COL[i]}" stroke-width="6" stroke-dasharray="${s*100} ${100-s*100}" stroke-dashoffset="${-off}"/>`;off+=s*100;return d}).join("");
+ const lg=r.split.map((s,i)=>s>0?`<div><span><span class="dot" style="background:${COL[i]}"></span>${LAB[i]}</span><b>${SHORT(direct*s)}</b></div>`:"").join("");
+ const mats=r.mats.map(m=>`<tr><td>${m[0]}</td><td>${Math.round(m[1]).toLocaleString("en-IN")}</td></tr>`).join("");
+ $("res").innerHTML=`<div class="fade"><div class="sub">Total price (with tax)</div><div class="big" id="big">${SHORT(shown)}</div>
+ <div class="words">${INR(total)} · ${INR(total/r.area)} per ${r.unit}</div>
+ <div class="rng"><i></i><u></u></div><div class="rl"><span>Low ${SHORT(total*.88)}</span><span>High ${SHORT(total*1.12)}</span></div>
+ <div class="chips"><div class="chip"><b>${months} mo</b>Time to build</div><div class="chip"><b>${workers}</b>Workers needed</div><div class="chip"><b>${SHORT(total/r.area)}</b>per ${r.unit.split(" ")[0]} ${r.unit.split(" ")[1]||""}</div></div>
+ <div class="dn"><svg viewBox="0 0 42 42">${arcs}</svg><div class="lg">${lg}</div></div>
+ <table><tr><td>Work cost</td><td>${INR(direct)}</td></tr><tr><td>Contractor profit</td><td>${INR(profit)}</td></tr><tr><td>Extra safety money</td><td>${INR(cg)}</td></tr><tr><td>GST 18%</td><td>${INR(gst)}</td></tr><tr class="tot"><td>Total</td><td>${INR(total)}</td></tr></table>
+ <h3 style="margin-top:20px;font-size:15px">Material needed (about)</h3><table>${mats}</table>
+ <button class="btn" onclick="save()">Save this project</button><button class="btn g" onclick="window.print()">Print or save as PDF</button></div>`;
+ const a=shown,b=total,t0=performance.now();(function s(n){const p=Math.min(1,(n-t0)/600),e=1-Math.pow(1-p,3);shown=a+(b-a)*e;const el=$("big");if(el)el.textContent=SHORT(shown);if(p<1)requestAnimationFrame(s)})(t0);}
+function db(){try{return JSON.parse(localStorage.getItem("cai_projects")||"[]")}catch(e){return[]}}
+function put(l){try{localStorage.setItem("cai_projects",JSON.stringify(l))}catch(e){alert("This browser cannot save.")}list()}
+function save(){if(!last)return;const l=db();l.unshift(last);put(l)}
+function del(i){const l=db();l.splice(i,1);put(l)}
+function list(){const l=db(),m=Math.max(...l.map(p=>p.total),1);$("list").innerHTML=l.length?l.map((p,i)=>`<div class="proj"><div><b>${p.name}</b><div class="mt">${p.type} · ${p.date}</div></div><div><b>${SHORT(p.total)}</b><button onclick="del(${i})">Delete</button></div><div class="b"><i style="width:${p.total/m*100}%"></i></div></div>`).join(""):'<div class="empty">No saved project yet. Calculate one and press Save.</div>'}
+function csv(){const l=db();if(!l.length)return;const c="Name,Type,Date,Total\n"+l.map(p=>`"${p.name}","${p.type}",${p.date},${Math.round(p.total)}`).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="projects.csv";a.click()}
+$("city").innerHTML=Object.keys(CITY).map(c=>`<option>${c}</option>`).join("");
+document.querySelector(".form").addEventListener("input",()=>calc());
+types();form();list();calc();
+</script>
+</body>
+</html>
